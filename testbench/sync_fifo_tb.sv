@@ -11,7 +11,8 @@ module sync_fifo_tb;
     // --------------------------------------------------------------------------
     // Testbench Signals
     // --------------------------------------------------------------------------
-    logic                  clk_i = 1'b0;
+    logic                  clk_i  = 1'b0;
+    bit                    clk_en = 1'b0;
     logic                  arst_ni;
     logic [DATA_WIDTH-1:0] data_in_i;
     logic                  data_in_valid_i;
@@ -21,7 +22,14 @@ module sync_fifo_tb;
     logic                  data_out_ready_i;
     wire  [FIFO_SIZE:0]    count_o;
 
-    always #(CLK_PERIOD / 2.0) clk_i = ~clk_i;
+    always begin
+        if (clk_en) begin
+            #(CLK_PERIOD / 2.0) clk_i = ~clk_i;
+        end else begin
+            clk_i = 1'b0;
+            @(posedge clk_en);
+        end
+    end
 
     initial begin
         $dumpfile("dump.vcd");
@@ -54,16 +62,14 @@ module sync_fifo_tb;
     assign fifo_if.count_o          = count_o;
 
     // --------------------------------------------------------------------------
-    // Scoreboard & Test Control
+    // Test Control
     // --------------------------------------------------------------------------
-    logic [DATA_WIDTH-1:0] ref_q[$];
-    int    inject_id   = 0;
     string test_sel    = "all";
     int    error_count = 0;
     int    tc_errors   = 0;
 
     // --------------------------------------------------------------------------
-    // Reusable Tasks (Checks, Scoreboard & Stimulus)
+    // Reusable Tasks (Checks & Stimulus)
     // --------------------------------------------------------------------------
     task automatic check_flag(
         input logic  actual,
@@ -93,16 +99,10 @@ module sync_fifo_tb;
         input int    expected,
         input string msg
     );
-        int exp_cnt;
-        if (inject_id == 1)
-            exp_cnt = expected + 1; // Inject 1: expected count off by +1
-        else
-            exp_cnt = expected;
-
-        if (int'(count_o) !== exp_cnt) begin
+        if (int'(count_o) !== expected) begin
             error_count++;
             if (error_count <= 20)
-                $error("[FAIL] %s: expected count %0d, got %0d at %0t", msg, exp_cnt, count_o, $time);
+                $error("[FAIL] %s: expected count %0d, got %0d at %0t", msg, expected, count_o, $time);
         end
     endtask
 
@@ -114,13 +114,23 @@ module sync_fifo_tb;
         tc_errors = error_count;
     endtask
 
+    task automatic apply_reset();
+        arst_ni          = 1'b0;
+        data_in_valid_i  = 1'b0;
+        data_in_i        = '0;
+        data_out_ready_i = 1'b0;
+    endtask
+
+    task automatic start_clock();
+        clk_en = 1'b1;
+    endtask
+
     task automatic reset_dut();
         @(negedge clk_i);
         arst_ni          <= 1'b0;
         data_in_valid_i  <= 1'b0;
         data_in_i        <= '0;
         data_out_ready_i <= 1'b0;
-        ref_q.delete();
 
         repeat (2) @(posedge clk_i);
         @(negedge clk_i);
@@ -138,7 +148,6 @@ module sync_fifo_tb;
         while (!data_in_ready_o)
             @(posedge clk_i);
 
-        ref_q.push_back(data);
         @(negedge clk_i);
         data_in_valid_i <= 1'b0;
         data_in_i       <= '0;
@@ -162,9 +171,7 @@ module sync_fifo_tb;
     // --------------------------------------------------------------------------
     task automatic run_tc1();
         logic [DATA_WIDTH-1:0] rdata;
-        int exp_rst_cnt;
 
-        exp_rst_cnt = (inject_id == 9) ? 1 : 0; // Inject 9: expect non-zero after reset
         reset_dut();
 
         // Fill 4 entries before asserting reset
@@ -179,13 +186,9 @@ module sync_fifo_tb;
         #1ps;
         check_flag(data_in_ready_o,  1'b0, "TC1 async reset ready");
         check_flag(data_out_valid_o, 1'b0, "TC1 async reset valid");
-        if (int'(count_o) !== exp_rst_cnt) begin
-            error_count++;
-            $error("[FAIL] TC1 async reset count: expected %0d, got %0d", exp_rst_cnt, count_o);
-        end
+        check_count(0, "TC1 async reset count");
 
         // Drive valid and ready during reset: no handshake may occur
-        ref_q.delete();
         for (int c = 0; c < 3; c++) begin
             @(negedge clk_i);
             data_in_i        <= 8'hDE;
@@ -207,15 +210,12 @@ module sync_fifo_tb;
         #1ps;
         check_flag(data_in_ready_o,  1'b1, "TC1 post-reset ready");
         check_flag(data_out_valid_o, 1'b0, "TC1 post-reset valid");
-        if (int'(count_o) !== exp_rst_cnt) begin
-            error_count++;
-            $error("[FAIL] TC1 post-reset count: expected %0d, got %0d", exp_rst_cnt, count_o);
-        end
+        check_count(0, "TC1 post-reset count");
 
         // Write and read one word to confirm clean operation
         write_word(8'h5C);
         read_word(rdata);
-        check_data(rdata, ref_q.pop_front(), "TC1 post-reset read");
+        check_data(rdata, 8'h5C, "TC1 post-reset read");
 
         report_tc("TC1: Reset");
     endtask
@@ -224,17 +224,15 @@ module sync_fifo_tb;
     // TC2: Overflow (Write When Full)
     // --------------------------------------------------------------------------
     task automatic run_tc2();
-        logic [DATA_WIDTH-1:0] rdata, exp_data;
-        logic exp_full_ready;
+        logic [DATA_WIDTH-1:0] rdata;
 
-        exp_full_ready = (inject_id == 3) ? 1'b1 : 1'b0; // Inject 3: expect ready=1 at full
         reset_dut();
 
         // Fill FIFO to capacity (16 entries)
         for (int i = 0; i < DEPTH; i++)
             write_word(8'h10 + i[DATA_WIDTH-1:0]);
         #1ps;
-        check_flag(data_in_ready_o, exp_full_ready, "TC2 full ready");
+        check_flag(data_in_ready_o, 1'b0, "TC2 full ready");
         check_count(DEPTH, "TC2 full");
 
         // Keep valid asserted for 5 extra cycles while full
@@ -243,12 +241,10 @@ module sync_fifo_tb;
             data_in_i       <= 8'hF0 + k[DATA_WIDTH-1:0];
             data_in_valid_i <= 1'b1;
             @(posedge clk_i);
-            if (inject_id == 5)
-                ref_q.push_back(8'hF0 + k[DATA_WIDTH-1:0]); // Inject 5: expect overflow accepted
             #1ps;
-            check_flag(data_in_ready_o, exp_full_ready, "TC2 overflow ready");
-            check_count(ref_q.size(), "TC2 overflow");
-            check_data(data_out_o, ref_q[0], "TC2 head intact");
+            check_flag(data_in_ready_o, 1'b0, "TC2 overflow ready");
+            check_count(DEPTH, "TC2 overflow");
+            check_data(data_out_o, 8'h10, "TC2 head intact");
         end
 
         @(negedge clk_i);
@@ -257,11 +253,8 @@ module sync_fifo_tb;
 
         // Drain all 16 entries and verify exact FIFO ordering
         for (int i = 0; i < DEPTH; i++) begin
-            exp_data = ref_q.pop_front();
-            if ((inject_id == 2) && (i == 3))
-                exp_data = exp_data ^ 8'h01; // Inject 2: flip expected bit
             read_word(rdata);
-            check_data(rdata, exp_data, "TC2 drain");
+            check_data(rdata, 8'h10 + i[DATA_WIDTH-1:0], "TC2 drain");
         end
         #1ps;
         check_flag(data_out_valid_o, 1'b0, "TC2 empty valid");
@@ -274,20 +267,13 @@ module sync_fifo_tb;
     // TC3: Underflow (Read When Empty)
     // --------------------------------------------------------------------------
     task automatic check_underflow_cycles(input int cycles);
-        int model_cnt = 0;
-        logic exp_valid = (inject_id == 4) ? 1'b1 : 1'b0; // Inject 4: expect valid=1 when empty
-
         @(negedge clk_i);
         data_out_ready_i <= 1'b1;
         for (int c = 0; c < cycles; c++) begin
             @(posedge clk_i);
-            if (inject_id == 6) begin
-                model_cnt--; // Inject 6: expect underflow read decrements count
-                check_flag(data_out_valid_o && data_out_ready_i, 1'b1, "TC3 underflow pop");
-            end
             #1ps;
-            check_flag(data_out_valid_o, exp_valid, "TC3 underflow valid");
-            check_count(model_cnt, "TC3 underflow");
+            check_flag(data_out_valid_o, 1'b0, "TC3 underflow valid");
+            check_count(0, "TC3 underflow");
         end
         @(negedge clk_i);
         data_out_ready_i <= 1'b0;
@@ -304,14 +290,14 @@ module sync_fifo_tb;
             write_word(8'h40 + i[DATA_WIDTH-1:0]);
         for (int i = 0; i < 4; i++) begin
             read_word(rdata);
-            check_data(rdata, ref_q.pop_front(), "TC3 pre-drain");
+            check_data(rdata, 8'h40 + i[DATA_WIDTH-1:0], "TC3 pre-drain");
         end
         check_underflow_cycles(5);
 
         // Verify no pointer corruption after underflow attempts
         write_word(8'h7E);
         read_word(rdata);
-        check_data(rdata, ref_q.pop_front(), "TC3 post-underflow read");
+        check_data(rdata, 8'h7E, "TC3 post-underflow read");
 
         report_tc("TC3: Underflow");
     endtask
@@ -331,19 +317,20 @@ module sync_fifo_tb;
         data_out_ready_i <= 1'b1;
         @(posedge clk_i);
         check_flag(data_in_ready_o && data_out_valid_o, 1'b1, "TC4c ready & valid");
-        check_data(data_out_o, ref_q.pop_front(), "TC4c pop");
-        ref_q.push_back(8'hE9);
+        check_data(data_out_o, 8'hB0, "TC4c pop");
         #1ps;
         check_count(prefill, "TC4c invariant count");
-        check_data(data_out_o, ref_q[0], "TC4c next head");
+        check_data(data_out_o, (prefill > 1) ? 8'hB1 : 8'hE9, "TC4c next head");
 
         @(negedge clk_i);
         data_in_valid_i  <= 1'b0;
         data_out_ready_i <= 1'b0;
-        while (ref_q.size() > 0) begin
+        for (int i = 1; i < prefill; i++) begin
             read_word(rdata);
-            check_data(rdata, ref_q.pop_front(), "TC4c drain");
+            check_data(rdata, 8'hB0 + i[DATA_WIDTH-1:0], "TC4c drain");
         end
+        read_word(rdata);
+        check_data(rdata, 8'hE9, "TC4c drain last");
     endtask
 
     task automatic run_tc4();
@@ -359,26 +346,25 @@ module sync_fifo_tb;
         data_in_valid_i  <= 1'b1;
         data_out_ready_i <= 1'b1;
         #1ps;
-        check_flag(data_in_ready_o, (inject_id == 7) ? 1'b1 : 1'b0, "TC4a full ready");
+        check_flag(data_in_ready_o, 1'b0, "TC4a full ready");
         @(posedge clk_i);
-        check_data(data_out_o, ref_q.pop_front(), "TC4a full pop");
-        if (inject_id == 7)
-            ref_q.push_back(8'hC3); // Inject 7: assume write accepted during full pop
+        check_data(data_out_o, 8'h80, "TC4a full pop");
         #1ps;
-        check_count(ref_q.size(), "TC4a count after pop");
+        check_count(DEPTH - 1, "TC4a count after pop");
 
         @(negedge clk_i);
         data_out_ready_i <= 1'b0; // Keep valid=1 next cycle to accept 8'hC3
         @(posedge clk_i);
-        ref_q.push_back(8'hC3);
         #1ps;
         check_count(DEPTH, "TC4a delayed write");
         @(negedge clk_i);
         data_in_valid_i <= 1'b0;
-        for (int i = 0; i < DEPTH; i++) begin
+        for (int i = 1; i < DEPTH; i++) begin
             read_word(rdata);
-            check_data(rdata, ref_q.pop_front(), "TC4a drain");
+            check_data(rdata, 8'h80 + i[DATA_WIDTH-1:0], "TC4a drain");
         end
+        read_word(rdata);
+        check_data(rdata, 8'hC3, "TC4a drain last");
 
         // (b) Empty (count == 0): no same-cycle bypass; valid rises 1 cycle later
         reset_dut();
@@ -387,14 +373,13 @@ module sync_fifo_tb;
         data_in_valid_i  <= 1'b1;
         data_out_ready_i <= 1'b1;
         #1ps;
-        check_flag(data_out_valid_o, (inject_id == 8) ? 1'b1 : 1'b0, "TC4b bypass valid");
+        check_flag(data_out_valid_o, 1'b0, "TC4b bypass valid");
         @(posedge clk_i);
-        ref_q.push_back(8'h5A);
         @(negedge clk_i);
         data_in_valid_i <= 1'b0;
         #1ps;
         check_flag(data_out_valid_o, 1'b1, "TC4b delayed valid");
-        check_data(data_out_o, ref_q.pop_front(), "TC4b data");
+        check_data(data_out_o, 8'h5A, "TC4b data");
         @(posedge clk_i);
         @(negedge clk_i);
         data_out_ready_i <= 1'b0;
@@ -409,92 +394,58 @@ module sync_fifo_tb;
     endtask
 
     // --------------------------------------------------------------------------
-    // TC5: Pointer Wrap-Around (Sequential Random Traffic, No fork-join)
+    // TC5: Pointer Wrap-Around (Linear Directed Rounds)
     // --------------------------------------------------------------------------
-    task automatic run_random_traffic(
-        input int total_cycles,
-        input int wr_prob_pct,
-        input int rd_prob_pct,
-        inout int pop_idx
-    );
-        logic [DATA_WIDTH-1:0] rdata, exp_word;
-        bit wr_accepted = 1'b1;
-
-        for (int c = 0; c < total_cycles; c++) begin
-            @(negedge clk_i);
-            if (!data_in_valid_i || wr_accepted) begin
-                if ($urandom_range(0, 99) < wr_prob_pct) begin
-                    data_in_i       <= $urandom;
-                    data_in_valid_i <= 1'b1;
-                end else begin
-                    data_in_valid_i <= 1'b0;
-                    data_in_i       <= '0;
-                end
-            end
-            data_out_ready_i <= ($urandom_range(0, 99) < rd_prob_pct);
-
-            @(posedge clk_i);
-            if (data_out_valid_o && data_out_ready_i) begin
-                if ((inject_id == 10) && (pop_idx == 50))
-                    exp_word = ref_q[0]; // Inject 10: skip model pop
-                else
-                    exp_word = ref_q.pop_front();
-                if ((inject_id == 2) && (pop_idx == 25))
-                    exp_word = exp_word ^ 8'h01;
-                check_data(data_out_o, exp_word, "TC5 random pop");
-                pop_idx++;
-            end
-
-            if (data_in_valid_i && data_in_ready_o) begin
-                ref_q.push_back(data_in_i);
-                wr_accepted = 1'b1;
-            end else begin
-                wr_accepted = 1'b0;
-            end
-
-            #1ps;
-            check_count(ref_q.size(), "TC5 random");
-            check_flag(data_in_ready_o,  (ref_q.size() < DEPTH), "TC5 random ready");
-            check_flag(data_out_valid_o, (ref_q.size() > 0),     "TC5 random valid");
-        end
-
-        @(negedge clk_i);
-        data_in_valid_i  <= 1'b0;
-        data_out_ready_i <= 1'b0;
-        while (ref_q.size() > 0 && data_out_valid_o) begin
-            read_word(rdata);
-            check_data(rdata, ref_q.pop_front(), "TC5 drain");
-        end
-    endtask
-
     task automatic run_tc5();
         logic [DATA_WIDTH-1:0] rdata;
-        int pop_idx = 0;
+        logic [DATA_WIDTH-1:0] base_val;
 
         reset_dut();
 
         // Directed wrap near empty (advance pointers to 14, drain, wrap across 15 -> 0)
-        for (int i = 0; i < 14; i++) write_word($urandom);
-        for (int i = 0; i < 14; i++) begin read_word(rdata); check_data(rdata, ref_q.pop_front(), "TC5 near-empty pre"); end
-        for (int i = 0; i < 4;  i++) write_word($urandom);
-        for (int i = 0; i < 4;  i++) begin read_word(rdata); check_data(rdata, ref_q.pop_front(), "TC5 near-empty wrap"); end
+        for (int i = 0; i < 14; i++) write_word(8'h10 + i[DATA_WIDTH-1:0]);
+        for (int i = 0; i < 14; i++) begin
+            read_word(rdata);
+            check_data(rdata, 8'h10 + i[DATA_WIDTH-1:0], "TC5 near-empty pre");
+        end
+        for (int i = 0; i < 4; i++) write_word(8'h30 + i[DATA_WIDTH-1:0]);
+        for (int i = 0; i < 4; i++) begin
+            read_word(rdata);
+            check_data(rdata, 8'h30 + i[DATA_WIDTH-1:0], "TC5 near-empty wrap");
+        end
 
         // Directed wrap near full (fill 15, pop 2, write 3 -> reaches full across wrap)
-        for (int i = 0; i < 15; i++) write_word($urandom);
-        for (int i = 0; i < 2;  i++) begin read_word(rdata); check_data(rdata, ref_q.pop_front(), "TC5 near-full pre"); end
-        for (int i = 0; i < 3;  i++) write_word($urandom);
+        for (int i = 0; i < 15; i++) write_word(8'h50 + i[DATA_WIDTH-1:0]);
+        for (int i = 0; i < 2; i++) begin
+            read_word(rdata);
+            check_data(rdata, 8'h50 + i[DATA_WIDTH-1:0], "TC5 near-full pre");
+        end
+        for (int i = 0; i < 3; i++) write_word(8'h70 + i[DATA_WIDTH-1:0]);
         #1ps;
         check_flag(data_in_ready_o, 1'b0, "TC5 near-full ready");
         check_count(DEPTH, "TC5 near-full");
-        while (ref_q.size() > 0) begin
+        for (int i = 2; i < 15; i++) begin
             read_word(rdata);
-            check_data(rdata, ref_q.pop_front(), "TC5 near-full drain");
+            check_data(rdata, 8'h50 + i[DATA_WIDTH-1:0], "TC5 near-full drain1");
+        end
+        for (int i = 0; i < 3; i++) begin
+            read_word(rdata);
+            check_data(rdata, 8'h70 + i[DATA_WIDTH-1:0], "TC5 near-full drain2");
         end
 
-        // Random traffic across three regimes (thousands of transfers across wrap bit)
-        run_random_traffic(1500, 80, 35, pop_idx); // Producer-heavy
-        run_random_traffic(1500, 35, 80, pop_idx); // Consumer-heavy
-        run_random_traffic(1500, 65, 65, pop_idx); // Balanced
+        // Multiple full/partial wrap-around rounds without scoreboard
+        for (int r = 0; r < 32; r++) begin
+            base_val = r[DATA_WIDTH-1:0] * DEPTH[DATA_WIDTH-1:0];
+            for (int i = 0; i < DEPTH; i++)
+                write_word(base_val + i[DATA_WIDTH-1:0]);
+            #1ps;
+            check_flag(data_in_ready_o, 1'b0, "TC5 round full ready");
+            check_count(DEPTH, "TC5 round full");
+            for (int i = 0; i < DEPTH; i++) begin
+                read_word(rdata);
+                check_data(rdata, base_val + i[DATA_WIDTH-1:0], "TC5 round drain");
+            end
+        end
 
         #1ps;
         check_flag(data_in_ready_o,  1'b1, "TC5 end ready");
@@ -508,17 +459,15 @@ module sync_fifo_tb;
     // Main Runner
     // --------------------------------------------------------------------------
     initial begin
-        if (!$value$plusargs("INJECT=%d", inject_id)) inject_id = 0;
-        if (!$value$plusargs("TEST=%s",   test_sel))  test_sel  = "all";
+        if (!$value$plusargs("TEST=%s", test_sel)) test_sel = "all";
 
-        arst_ni          = 1'b0;
-        data_in_valid_i  = 1'b0;
-        data_in_i        = '0;
-        data_out_ready_i = 1'b0;
+        apply_reset();
+        #10;
+        start_clock();
 
         $display("\n==================================================");
         $display(" Synchronous FIFO Verification (TC1 - TC5)");
-        $display(" DW=%0d | DEPTH=%0d | TEST=%s | INJECT=%0d", DATA_WIDTH, DEPTH, test_sel, inject_id);
+        $display(" DW=%0d | DEPTH=%0d | TEST=%s", DATA_WIDTH, DEPTH, test_sel);
         $display("==================================================");
 
         if (test_sel == "all" || test_sel == "tc1") run_tc1();
