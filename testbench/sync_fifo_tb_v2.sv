@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module sync_fifo_tb_v3;
+module sync_fifo_tb_v2;
 
     localparam int      DATA_WIDTH = 8;
     localparam int      FIFO_SIZE  = 4;
@@ -31,7 +31,7 @@ module sync_fifo_tb_v3;
 
     initial begin
         $dumpfile("dump_v3.vcd");
-        $dumpvars(0, sync_fifo_tb_v3);
+        $dumpvars(0, sync_fifo_tb_v2);
     end
 
     sync_fifo_top #(.DATA_WIDTH(DATA_WIDTH), .FIFO_SIZE(FIFO_SIZE)) u_dut (.*);
