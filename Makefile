@@ -3,6 +3,7 @@ TOP := hello
 FILES += -i $(CURDIR)/include
 FILES += -i $(CURDIR)/testbench
 FILES += $(shell find $(CURDIR)/source -maxdepth 1 -mindepth 1 -name "*.sv")
+FILES += $(shell find $(CURDIR)/interface -maxdepth 1 -mindepth 1 -name "*.sv")
 FILES += $(shell find $(CURDIR)/testbench -maxdepth 1 -mindepth 1 -name "*.sv")
 
 .DEFAULT_GOAL = help
