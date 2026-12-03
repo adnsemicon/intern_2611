@@ -26,7 +26,7 @@ A synchronous, single-clock FIFO in SystemVerilog with valid-ready handshakes, a
 
 ## Block diagram
 
-![FIFO block diagram](fifo_microarchitecture.png)
+![FIFO block diagram](fifo_microarchitecture.svg)
 
 ## Operation
 
