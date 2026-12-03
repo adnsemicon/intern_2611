@@ -1,125 +1,165 @@
 module fifo #(
-    parameter int WIDTH = 32,
-    parameter int DEPTH = 8
+    parameter int FIFO_SIZE         = 4,
+    parameter int DATA_WIDTH        = 8,
+    parameter bit ALLOW_FALLTHROUGH = 0
 )(
-    input  logic                 clk,
-    input  logic                 rst_n,
+    input logic arst_ni,
+    input logic clk_i,
 
-    // Write interface
-    input  logic [WIDTH-1:0]     din,
-    input  logic                 wr_en,
-    output logic                 wr_ready,
-    output logic                 full,
+    // Input (write) interface
+    input  logic [DATA_WIDTH-1:0] data_in_i,
+    input  logic                  data_in_valid_i,
+    output logic                  data_in_ready_o,
 
-    // Read interface
-    output logic [WIDTH-1:0]     dout,
-    input  logic                 rd_en,
-    output logic                 rd_valid,
-    output logic                 empty
+    // Output (read) interface
+    output logic [DATA_WIDTH-1:0] data_out_o,
+    output logic                  data_out_valid_o,
+    input  logic                  data_out_ready_i,
+
+    // FIFO occupancy
+    output logic [FIFO_SIZE:0] count_o
 );
 
-    localparam int PTR_W = (DEPTH > 1) ? $clog2(DEPTH) : 1;
-    localparam int CNT_W = $clog2(DEPTH + 1);
+    // ========================================================
+    // Local Parameters
+    // ========================================================
+
+    localparam int DEPTH = 2**FIFO_SIZE;
+
+
+    // ========================================================
+    // Internal Signals
+    // ========================================================
 
     // FIFO memory
-    logic [WIDTH-1:0] mem [0:DEPTH-1];
+    logic [DATA_WIDTH-1:0] mem [0:DEPTH-1];
 
-    // Pointers
-    logic [PTR_W-1:0] wr_ptr;
-    logic [PTR_W-1:0] rd_ptr;
+    // Extended pointers with wraparound bit
+    logic [FIFO_SIZE:0] wr_ptr;
+    logic [FIFO_SIZE:0] rd_ptr;
 
-    // Occupancy counter
-    logic [CNT_W-1:0] count;
+    // Status flags
+    logic full;
+    logic empty;
 
-    // Internal handshake signals
-    logic write_fire;
-    logic read_fire;
+    // Handshake signals
+    logic push;
+    logic pop;
 
-    // --------------------------------------------------
+    // Fall-through control
+    logic bypass;
+
+
+    // ========================================================
+    // FIFO Occupancy
+    // ========================================================
+
+    assign count_o = wr_ptr - rd_ptr;
+
+
+    // ========================================================
     // Full and Empty Detection
-    // --------------------------------------------------
+    // ========================================================
 
-    assign full  = (count == DEPTH);
-    assign empty = (count == 0);
+    assign empty = (count_o == 0);
 
-    // --------------------------------------------------
+    assign full = (count_o == DEPTH);
+
+
+    // ========================================================
     // Valid-Ready Handshake
-    // --------------------------------------------------
+    // ========================================================
 
-    assign rd_valid = !empty;
+    assign data_in_ready_o = !full;
 
-    assign read_fire = rd_en && rd_valid;
+    assign data_out_valid_o =
+        !empty ||
+        (ALLOW_FALLTHROUGH && data_in_valid_i);
 
-    // Can write if not full, or if a read happens
-    // simultaneously to free an entry.
-    assign wr_ready = !full || read_fire;
 
-    assign write_fire = wr_en && wr_ready;
+    // ========================================================
+    // PUSH and POP Generation
+    // ========================================================
 
-    // --------------------------------------------------
+    assign push = data_in_valid_i &&
+                  data_in_ready_o;
+
+    assign pop = data_out_valid_o &&
+                 data_out_ready_i;
+
+
+    // ========================================================
+    // Fall-through / Bypass Control
+    // ========================================================
+
+    assign bypass = ALLOW_FALLTHROUGH &&
+                    empty &&
+                    push &&
+                    pop;
+
+
+    // ========================================================
+    // Output Data Selection
+    // ========================================================
+
+    assign data_out_o =
+        (ALLOW_FALLTHROUGH && empty) ?
+        data_in_i :
+        mem[rd_ptr[FIFO_SIZE-1:0]];
+
+
+    // ========================================================
+    // Memory Write Logic
+    // ========================================================
+
+    always_ff @(posedge clk_i) begin
+
+        if (arst_ni && push && !bypass) begin
+
+            mem[wr_ptr[FIFO_SIZE-1:0]] <= data_in_i;
+
+        end
+
+    end
+
+
+    // ========================================================
     // Write Pointer Logic
-    // --------------------------------------------------
+    // ========================================================
 
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
+    always_ff @(posedge clk_i or negedge arst_ni) begin
+
+        if (!arst_ni) begin
+
             wr_ptr <= '0;
-        end
-        else if (write_fire) begin
-
-            mem[wr_ptr] <= din;
-
-            if (wr_ptr == DEPTH-1)
-                wr_ptr <= '0;
-            else
-                wr_ptr <= wr_ptr + 1'b1;
 
         end
+        else if (push && !bypass) begin
+
+            wr_ptr <= wr_ptr + 1'b1;
+
+        end
+
     end
 
-    // --------------------------------------------------
+
+    // ========================================================
     // Read Pointer Logic
-    // --------------------------------------------------
+    // ========================================================
 
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
+    always_ff @(posedge clk_i or negedge arst_ni) begin
+
+        if (!arst_ni) begin
+
             rd_ptr <= '0;
-            dout   <= '0;
-        end
-        else if (read_fire) begin
-
-            dout <= mem[rd_ptr];
-
-            if (rd_ptr == DEPTH-1)
-                rd_ptr <= '0;
-            else
-                rd_ptr <= rd_ptr + 1'b1;
 
         end
-    end
+        else if (pop && !bypass) begin
 
-    // --------------------------------------------------
-    // FIFO Occupancy Counter
-    // --------------------------------------------------
-
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            count <= '0;
-        end
-        else begin
-
-            case ({write_fire, read_fire})
-
-                2'b10: count <= count + 1'b1;
-
-                2'b01: count <= count - 1'b1;
-
-                2'b11: count <= count;
-
-                default: count <= count;
-
-            endcase
+            rd_ptr <= rd_ptr + 1'b1;
 
         end
+
     end
 
 endmodule
