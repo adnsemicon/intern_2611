@@ -26,23 +26,7 @@ A synchronous, single-clock FIFO in SystemVerilog with valid-ready handshakes, a
 
 ## Block diagram
 
-```fifo_microarchitecture.png
-flowchart LR
-    DIN[data_in_i] --> MEM[FIFO Memory]
-    DIN --> MUX[Output MUX]
-    MEM --> MUX --> DOUT[data_out_o]
-    IN[data_in_valid_i] --> CTL[Handshake and Bypass Control]
-    OR[data_out_ready_i] --> CTL
-    CTL --> IR[data_in_ready_o]
-    CTL --> OV[data_out_valid_o]
-    CTL -->|write enable| MEM
-    CTL -->|pointer enables| PTR[Write and Read Pointers]
-    PTR -->|addresses| MEM
-    PTR --> ST[Status Logic]
-    ST -->|full, empty| CTL
-    ST -->|empty select| MUX
-    ST --> CNT[count_o]
-```
+![FIFO block diagram](fifo_microarchitecture.png)
 
 ## Operation
 
