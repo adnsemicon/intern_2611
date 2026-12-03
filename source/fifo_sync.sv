@@ -1,3 +1,5 @@
+`timescale 1ns / 1ps
+
 module fifo_sync #(
     parameter int FIFO_SIZE         = 4,  // depth = 2^FIFO_SIZE
     parameter int DATA_WIDTH        = 8,
