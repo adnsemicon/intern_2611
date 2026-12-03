@@ -2,7 +2,7 @@
 
 // Simple testbench for the pointer-based synchronous FIFO (ALLOW_FALLTHROUGH = 0)
 // Uses fifo_if to connect to the DUT.
-module tb_fifo_simple;
+module fifo_tb;
 
   parameter int FIFO_SIZE  = 4;
   parameter int DATA_WIDTH = 8;
@@ -26,7 +26,7 @@ module tb_fifo_simple;
   );
 
   // DUT connected through the interface signals
-  fifo #(
+  fifo_sync #(
       .FIFO_SIZE (FIFO_SIZE),
       .DATA_WIDTH(DATA_WIDTH)
   ) dut (
