@@ -1,4 +1,5 @@
-# Parameterized Valid-Ready FIFO
+# Valid-Ready FIFO
+## Author : Meheerin Binta Alam Sharmi
 
 A synchronous, single-clock FIFO in SystemVerilog with valid-ready handshakes, an occupancy count and optional fall-through.
 
@@ -63,11 +64,8 @@ A transfer happens on a rising clock edge when valid and ready are both high.
 The testbenches use `FIFO_SIZE = 3` and `DATA_WIDTH = 32`.
 
 ```sh
-vlog -sv -timescale 1ns/1ps fifo_if.sv fifo.sv tb_fifo.sv fifo_tb_boundary.sv fifo_tb_random.sv
-vsim -c tb_fifo -do "run -all; quit"
-vsim -c fifo_tb_boundary -do "run -all; quit"
-vsim -c fifo_tb_random -do "run -all; quit"
-vsim -c -gFT=1 fifo_tb_random -do "run -all; quit"
+make clean
+make simulate TOP=<module_name>
 ```
 
 ## Known limitations
