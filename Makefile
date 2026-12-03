@@ -31,4 +31,4 @@ random:
 	$(MAKE) simulate TOP=fifo_tb_random
 
 clean:
-	rm -rf build
+	@rm -rf build
