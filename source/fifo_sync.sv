@@ -1,37 +1,65 @@
 module fifo_sync #(
-  parameter WIDTH = 32,
-  parameter DEPTH = 8
+    parameter int FIFO_SIZE         = 4,  // depth = 2^FIFO_SIZE
+    parameter int DATA_WIDTH        = 8,
+    parameter bit ALLOW_FALLTHROUGH = 0   // bypass when empty
 ) (
-  input  logic                  clk,
-  input  logic                  rst_n,
-  input  logic [WIDTH-1:0]      din,
-  input  logic                  wr_en,
-  output logic                  full,
-  output logic [WIDTH-1:0]      dout,
-  input  logic                  rd_en,
-  output logic                  empty
+    input logic arst_ni,  // active-low async reset
+    input logic clk_i,
+
+    // Side A: write / push
+    input  logic [DATA_WIDTH-1:0] data_in_i,
+    input  logic                  data_in_valid_i,
+    output logic                  data_in_ready_o,
+
+    // Side B: read / pop
+    output logic [DATA_WIDTH-1:0] data_out_o,
+    output logic                  data_out_valid_o,
+    input  logic                  data_out_ready_i,
+
+    output logic [FIFO_SIZE:0] count_o  // wptr - rptr (wires, not a register)
 );
 
-  localparam PTR_W = $clog2(DEPTH);
-  logic [WIDTH-1:0] mem [0:DEPTH-1];
-  logic [PTR_W:0]   wr_ptr, rd_ptr;  // Extra bit for full/empty
+  localparam int DEPTH = 1 << FIFO_SIZE;
 
-  assign full  = (wr_ptr[PTR_W] != rd_ptr[PTR_W]) && (wr_ptr[PTR_W-1:0] == rd_ptr[PTR_W-1:0]);
-  assign empty = (wr_ptr == rd_ptr);
+  logic [DATA_WIDTH-1:0] mem[DEPTH];
+  logic [FIFO_SIZE:0]    wptr, rptr;  // extra MSB for full/empty
 
-  always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
-      wr_ptr <= '0;
-      rd_ptr <= '0;
+  logic full, empty, bypass, do_push, do_pop;
+
+  // FULL: same slot, MSBs differ (write pointer wrapped once more)
+  assign full  = (wptr[FIFO_SIZE] != rptr[FIFO_SIZE]) &&
+                 (wptr[FIFO_SIZE-1:0] == rptr[FIFO_SIZE-1:0]);
+  // EMPTY: pointers fully equal
+  assign empty = (wptr == rptr);
+
+  assign bypass = ALLOW_FALLTHROUGH && empty;
+
+  // Side A
+  assign data_in_ready_o = !full;
+
+  // Side B
+  assign data_out_valid_o = !empty || (bypass && data_in_valid_i);
+  assign data_out_o       = bypass ? data_in_i : mem[rptr[FIFO_SIZE-1:0]];
+
+  // Transfers
+  assign do_push = data_in_valid_i && data_in_ready_o && !(bypass && data_out_ready_i);
+  assign do_pop  = data_out_valid_o && data_out_ready_i && !empty;
+
+  assign count_o = wptr - rptr;
+
+  always_ff @(posedge clk_i or negedge arst_ni) begin
+    if (!arst_ni) begin
+      wptr <= '0;
+      rptr <= '0;
     end else begin
-      if (wr_en && !full) begin
-        mem[wr_ptr[PTR_W-1:0]] <= din;
-        wr_ptr <= wr_ptr + 1;
+      if (do_push) begin
+        mem[wptr[FIFO_SIZE-1:0]] <= data_in_i;
+        wptr <= wptr + 1'b1;
       end
-      if (rd_en && !empty) begin
-        dout <= mem[rd_ptr[PTR_W-1:0]];
-        rd_ptr <= rd_ptr + 1;
+      if (do_pop) begin
+        rptr <= rptr + 1'b1;
       end
     end
   end
+
 endmodule
