@@ -57,6 +57,8 @@ A transfer happens on a rising clock edge when valid and ready are both high.
 | `tb_fifo.sv` | Basic write and read |
 | `fifo_tb_boundary.sv` | Full, empty, overflow, underflow, simultaneous access |
 | `fifo_tb_random.sv` | Random traffic checked against a queue model |
+| `tb_fifo_simul.sv` | Simultaneous Access if the FIFO is empty |
+
 
 The testbenches use `FIFO_SIZE = 3` and `DATA_WIDTH = 32`.
 
