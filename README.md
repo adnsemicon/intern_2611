@@ -25,8 +25,6 @@ FIFO/
 ├── documents/
 │   ├── src/
 │   │   ├── sync_fifo.md                         # Architectural & functional specification
-│   │   ├── sync_fifo_architecture_no_count.drawio # High-level no-count block diagram (editable source)
-│   │   ├── sync_fifo_architecture_no_count.svg  # High-level no-count block diagram
 │   │   ├── sync_fifo_top_microarchitecture.drawio # Detailed microarchitecture diagram (editable source)
 │   │   ├── sync_fifo_top_microarchitecture.svg  # Detailed microarchitecture diagram
 │   │   ├── sync_fifo_pinout.drawio              # Top-level pinout diagram (editable source)
@@ -56,7 +54,6 @@ FIFO/
 
 ## 3. Architecture & Pinout
 
-- **High-Level Architecture (No Count):** [documents/src/sync_fifo_architecture_no_count.svg](documents/src/sync_fifo_architecture_no_count.svg) ([.drawio source](documents/src/sync_fifo_architecture_no_count.drawio))
 - **Top-Level Pinout:** [documents/src/sync_fifo_pinout.svg](documents/src/sync_fifo_pinout.svg) ([.drawio source](documents/src/sync_fifo_pinout.drawio))
 - **Microarchitecture Diagram:** [documents/src/sync_fifo_top_microarchitecture.svg](documents/src/sync_fifo_top_microarchitecture.svg) ([.drawio source](documents/src/sync_fifo_top_microarchitecture.drawio))
 - **RTL Specification:** [documents/src/sync_fifo.md](documents/src/sync_fifo.md)
