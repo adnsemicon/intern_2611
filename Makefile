@@ -8,7 +8,7 @@ LOG_DIR   := $(CURDIR)/log
 
 FILELIST += $(shell find $(CURDIR)/interface -mindepth 1 -maxdepth 1 -name "*.sv" 2>/dev/null)
 FILELIST += $(shell find $(CURDIR)/source -mindepth 1 -maxdepth 1 -name "*.sv" 2>/dev/null)
-FILELIST += $(shell find $(CURDIR)/testbench -mindepth 1 -maxdepth 1 -name "*.sv" 2>/dev/null)
+FILELIST += $(CURDIR)/testbench/$(TOP).sv
 
 EW_O := | sed "/XSIM 43-4468/d" | grep -a -iE "Error:|Warning:" --color=auto || true
 EWHL := | sed "/XSIM 43-4468/d" | grep -a -iE "Error:|Warning:|" --color=auto
