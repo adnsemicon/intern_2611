@@ -58,7 +58,7 @@ The `sync_fifo_top` module is organized into five main components:
 4. **Dual-Port Storage Array (`u_mem`):** `fifo_mem` instance providing synchronous writes and combinational FWFT reads.
 5. **Output Multiplexer:** Selects `data_in_i` when `ft_empty` is active, and `mem_rd_data` otherwise.
 
-<img src="./sync_fifo_top_microarchitecture.svg" alt="Synchronous FIFO Microarchitecture">
+<img src="./sync_fifo_top_microarchitecture_simple.svg" alt="Synchronous FIFO Microarchitecture">
 
 ### Submodule Instances
 

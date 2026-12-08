@@ -25,8 +25,10 @@ FIFO/
 ├── documents/
 │   ├── src/
 │   │   ├── sync_fifo.md                         # Architectural & functional specification
-│   │   ├── sync_fifo_top_microarchitecture.drawio # Detailed microarchitecture diagram (editable source)
-│   │   ├── sync_fifo_top_microarchitecture.svg  # Detailed microarchitecture diagram
+│   │   ├── sync_fifo_top_microarchitecture.drawio        # Detailed microarchitecture diagram (editable source)
+│   │   ├── sync_fifo_top_microarchitecture.svg           # Detailed microarchitecture diagram
+│   │   ├── sync_fifo_top_microarchitecture_simple.drawio # Simplified B&W microarchitecture diagram (editable source)
+│   │   ├── sync_fifo_top_microarchitecture_simple.svg    # Simplified B&W microarchitecture diagram
 │   │   ├── sync_fifo_pinout.drawio              # Top-level pinout diagram (editable source)
 │   │   └── sync_fifo_pinout.svg                 # Top-level pinout diagram
 │   └── tb/
@@ -55,7 +57,7 @@ FIFO/
 ## 3. Architecture & Pinout
 
 - **Top-Level Pinout:** [documents/src/sync_fifo_pinout.svg](documents/src/sync_fifo_pinout.svg) ([.drawio source](documents/src/sync_fifo_pinout.drawio))
-- **Microarchitecture Diagram:** [documents/src/sync_fifo_top_microarchitecture.svg](documents/src/sync_fifo_top_microarchitecture.svg) ([.drawio source](documents/src/sync_fifo_top_microarchitecture.drawio))
+- **Microarchitecture Diagram:** [documents/src/sync_fifo_top_microarchitecture_simple.svg](documents/src/sync_fifo_top_microarchitecture_simple.svg) ([.drawio source](documents/src/sync_fifo_top_microarchitecture_simple.drawio))
 - **RTL Specification:** [documents/src/sync_fifo.md](documents/src/sync_fifo.md)
 - **Verification Plan:** [documents/tb/sync_fifo_tb.md](documents/tb/sync_fifo_tb.md)
 
