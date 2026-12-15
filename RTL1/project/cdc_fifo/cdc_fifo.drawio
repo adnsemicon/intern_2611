@@ -1,0 +1,28 @@
+<mxfile host="65bd71144e">
+    <diagram id="HiPzUvE6M7H4PYQOB9ks" name="Page-1">
+        <mxGraphModel dx="1231" dy="894" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="light-dark(#FFFFFF,#121212)" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="DBuA0CuDX5nGDABMCBND-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;Memory&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="236" width="230" x="446" y="279" as="geometry"/>
+                </mxCell>
+                <mxCell id="DBuA0CuDX5nGDABMCBND-2" parent="1" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;perimeter=cloudPerimeter;" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;Empty&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="55" width="90" x="880" y="515" as="geometry"/>
+                </mxCell>
+                <mxCell id="Y5pQ9bYbClLyQEmCWO5u-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+                    <mxGeometry height="60" width="120" x="200" y="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="Y5pQ9bYbClLyQEmCWO5u-2" parent="1" style="triangle;whiteSpace=wrap;html=1;shapeInside=1;" value="" vertex="1">
+                    <mxGeometry height="20" width="30" x="201" y="164" as="geometry"/>
+                </mxCell>
+                <mxCell id="Y5pQ9bYbClLyQEmCWO5u-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+                    <mxGeometry height="60" width="120" x="400" y="133" as="geometry"/>
+                </mxCell>
+                <mxCell id="Y5pQ9bYbClLyQEmCWO5u-4" parent="1" style="triangle;whiteSpace=wrap;html=1;shapeInside=1;" value="" vertex="1">
+                    <mxGeometry height="20" width="30" x="401" y="167" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
