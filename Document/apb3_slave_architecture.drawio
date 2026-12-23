@@ -1,0 +1,109 @@
+<mxfile host="65bd71144e">
+    <diagram id="apb3-cdc-loopback" name="APB3 Slave Architecture">
+        <mxGraphModel dx="1243" dy="780" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="700" background="#FFFFFF" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="APB3 Dual-CDC FIFO Loopback Slave Architecture" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=22;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="115" width="1420" height="36" as="geometry"/>
+                </mxCell>
+                <mxCell id="dom_pclk" value="PCLK domain (100 MHz)" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#F0F8FF;strokeColor=#6BAED6;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=8;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="175" width="810" height="425" as="geometry"/>
+                </mxCell>
+                <mxCell id="dom_clk133" value="CLK_133 domain (133 MHz)" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFF0F5;strokeColor=#C97A9E;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=8;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="900" y="175" width="610" height="425" as="geometry"/>
+                </mxCell>
+                <mxCell id="apb_master" value="APB3 Master" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="225" width="130" height="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="apb_slave" value="APB3 Slave &amp; Register IF" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;verticalAlign=top;align=center;spacingTop=12;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="385" y="215" width="235" height="350" as="geometry"/>
+                </mxCell>
+                <mxCell id="reg_ctrl" value="CTRL" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="410" y="265" width="185" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="reg_stat" value="STAT" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="410" y="338" width="185" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="reg_dout" value="DOUT" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="410" y="411" width="185" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="reg_din" value="DIN" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="410" y="484" width="185" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="fifo_out" value="CDC FIFO OUT" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="785" y="225" width="230" height="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="fifo_in" value="CDC FIFO IN" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#000000;" parent="1" vertex="1">
+                    <mxGeometry x="785" y="430" width="230" height="125" as="geometry"/>
+                </mxCell>
+                <mxCell id="loopback" value="133 MHz Loopback" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="1115" y="338" width="190" height="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_clk" value="pclk, presetn" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.1;exitDx=0;exitDy=0;entryX=0;entryY=0.123;entryDx=0;entryDy=0;" parent="1" source="apb_master" target="apb_slave" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_addr" value="paddr, pwrite" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.264;entryDx=0;entryDy=0;" parent="1" source="apb_master" target="apb_slave" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_ctrl" value="psel, penable" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.40;exitDx=0;exitDy=0;entryX=0;entryY=0.406;entryDx=0;entryDy=0;" parent="1" source="apb_master" target="apb_slave" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_wdata" value="pwdata" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.55;exitDx=0;exitDy=0;entryX=0;entryY=0.547;entryDx=0;entryDy=0;" parent="1" source="apb_master" target="apb_slave" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_rdata" value="prdata" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.717;exitDx=0;exitDy=0;entryX=1;entryY=0.73;entryDx=0;entryDy=0;" parent="1" source="apb_slave" target="apb_master" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_resp" value="pready, pslverr" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.859;exitDx=0;exitDy=0;entryX=1;entryY=0.88;entryDx=0;entryDy=0;" parent="1" source="apb_slave" target="apb_master" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_dout" value="data_out, wr_en" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.14;exitDx=0;exitDy=0;entryX=0;entryY=0.312;entryDx=0;entryDy=0;" parent="1" edge="1" target="fifo_out" source="apb_slave">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_cnt_out" value="count_out" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.752;exitDx=0;exitDy=0;entryX=1;entryY=0.297;entryDx=0;entryDy=0;" parent="1" edge="1" target="apb_slave" source="fifo_out">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_din" value="data_in, rd_en" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.28;exitDx=0;exitDy=0;entryX=1;entryY=0.714;entryDx=0;entryDy=0;" parent="1" edge="1" target="apb_slave" source="fifo_in">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_cnt_in" value="count_in" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.74;exitDx=0;exitDy=0;entryX=1;entryY=0.879;entryDx=0;entryDy=0;" parent="1" edge="1" target="apb_slave" source="fifo_in">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_flush_out" value="flush" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.2;dashed=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="620" y="390" as="sourcePoint"/>
+                        <mxPoint x="825" y="350" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="825" y="390"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_flush_in" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.2;dashed=1;" edge="1" parent="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="825" y="390" as="sourcePoint"/>
+                        <mxPoint x="825" y="430" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_lb_out" value="rd_data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="fifo_out" target="loopback">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_lb_in" value="wr_data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="loopback" target="fifo_in">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e_clk133" value="clk_133" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1480" y="370" as="sourcePoint"/>
+                        <mxPoint x="1305" y="370" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e_rst133" value="rst_133_n" style="endArrow=classic;html=0;strokeColor=#000000;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1480" y="410" as="sourcePoint"/>
+                        <mxPoint x="1305" y="410" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
